@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Visit requests{% endblock %}
+{% block content %}<div class="head"><h1>Visit requests</h1></div>
+{% for v in items %}<div class="item"><div class="main-col stack-s">
+  <div class="row"><h3><a href="{{ url_for('catalog.details', property_id=v.property_id) }}">{{ v.title }}</a></h3>{{ m.tag(v.status) }}</div>
+  <p class="num">{{ v.when.strftime('%A %d %B %Y, %H:%M') }}</p><p class="small muted">{{ v.customer_name }}, {{ v.customer_phone }}</p>
+  {% if v.message %}<blockquote class="small">{{ v.message }}</blockquote>{% endif %}{% if v.response_note %}<p class="small muted">Note: {{ v.response_note }}</p>{% endif %}</div>
+  {% if v.status == 'pending' and not v.has_passed() %}<form class="inline" method="post" action="{{ url_for('publisher.respond', appointment_id=v.appointment_id) }}">{{ m.csrf() }}<input name="note" placeholder="Note (optional)" aria-label="Note to customer" maxlength="300"><button class="btn main sm" name="decision" value="approved">Approve</button><button class="btn danger sm" name="decision" value="rejected">Reject</button></form>{% endif %}</div>
+{% else %}<div class="empty"><h2>No requests yet</h2><p>Customers’ visit requests for your properties will appear here.</p></div>{% endfor %}{% endblock %}

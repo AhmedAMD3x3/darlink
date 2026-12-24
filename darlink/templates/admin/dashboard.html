@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Overview{% endblock %}
+{% block content %}<div class="head"><h1>Overview</h1></div>
+<div class="stats">
+  <a class="stat {{ 'act' if stats.pending_listings }}" href="{{ url_for('admin.listings') }}"><b>{{ stats.pending_listings }}</b><span>Listings to review</span></a>
+  <a class="stat {{ 'act' if stats.open_reports }}" href="{{ url_for('admin.reports') }}"><b>{{ stats.open_reports }}</b><span>Open reports</span></a>
+  <a class="stat" href="{{ url_for('admin.listings', status='approved') }}"><b>{{ stats.active_listings }}</b><span>Approved listings</span></a>
+  <a class="stat" href="{{ url_for('admin.users') }}"><b>{{ stats.users }}</b><span>User accounts</span></a>
+</div>
+<section class="section"><div class="head"><h2>Recent activity</h2><a href="{{ url_for('admin.activity') }}">See all activity</a></div>{% include 'admin/_activity_table.html' %}</section>{% endblock %}

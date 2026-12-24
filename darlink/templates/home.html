@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block body %}
+<section class="hero"><div class="wrap">
+  <div class="copy">
+    <h1>Search properties for sale or rent</h1>
+    <p>Apartments, villas, offices and shops in Egypt.</p>
+    <form class="quick" action="{{ url_for('catalog.search') }}">
+      <div class="full"><label for="q">City, district or keyword</label><input id="q" name="q" placeholder="New Cairo" maxlength="80"></div>
+      {{ m.select({}, 'purpose', 'Buy or rent', PURPOSES.items(), blank='Either') }}
+      {{ m.select({}, 'type', 'Property type', TYPES.items(), blank='Any type') }}
+      <button class="btn sun">Search properties</button>
+    </form>
+  </div>
+</div></section>
+<div class="wrap page">
+  <div class="head"><h2>Latest listings</h2><a href="{{ url_for('catalog.search') }}">See all properties</a></div>
+  {% if latest %}<div class="grid">{% for p in latest %}{{ m.listing_card(p) }}{% endfor %}</div>
+  {% else %}<div class="empty"><h2>No listings yet</h2><p>Approved properties will appear here.</p></div>{% endif %}
+</div>
+{% endblock %}

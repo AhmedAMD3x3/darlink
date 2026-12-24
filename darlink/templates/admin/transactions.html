@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Transactions{% endblock %}
+{% block content %}<div class="head"><div><h1>Transactions</h1><p class="muted">Sales total EGP {{ '{:,}'.format(stats.sales) }}. Rentals recorded: {{ stats.rentals }}.</p></div></div>
+<div class="tablebox"><table><thead><tr><th>Date</th><th>Property</th><th>Type</th><th class="right">Amount (EGP)</th><th>Customer</th><th>Publisher</th><th>Lease</th><th>Receipt</th></tr></thead><tbody>
+{% for t in items %}<tr><td class="num">{{ t.recorded_at[:10] }}</td><td><a href="{{ url_for('catalog.details', property_id=t.property_id) }}">{{ t.title }}</a></td><td>{{ t.transaction_type|capitalize }}</td><td class="right num">{{ '{:,}'.format(t.amount) }}{{ ' / month' if t.transaction_type == 'rental' }}</td><td>{{ t.customer_name }}</td><td>{{ t.publisher_name }}</td><td class="num">{% if t.lease_start %}{{ t.lease_start }} to {{ t.lease_end }}{% endif %}</td><td><a href="{{ url_for('catalog.receipt', transaction_id=t.transaction_id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">No transactions recorded.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

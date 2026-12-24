@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block title %}Log in{% endblock %}
+{% block content %}<div class="narrow center"><div class="card stack">
+  <h1>Log in</h1>
+  {% if message %}<div class="flash error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" class="stack">{{ m.csrf() }}
+    {{ m.field({}, 'email', 'Email', type='email', extra='autocomplete="email" required') }}
+    {{ m.field({}, 'password', 'Password', type='password', extra='autocomplete="current-password" required') }}
+    <button class="btn main wide">Log in</button>
+  </form>
+  <p>New to DarLink? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div></div>{% endblock %}

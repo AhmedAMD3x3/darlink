@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block title %}Create account{% endblock %}
+{% block content %}<div class="narrow center"><div class="card stack">
+  <h1>Create your account</h1>
+  {% if errors %}<div class="flash error" role="alert">Please fix the highlighted fields.</div>{% endif %}
+  <form method="post" class="stack" novalidate>{{ m.csrf() }}
+    <fieldset><legend class="label">I am a</legend><div class="choice">
+      {% for key, text in [('customer','Customer'),('owner','Property owner'),('agent','Real estate agent')] %}<label><input type="radio" name="role" value="{{ key }}" {% if request.form.get('role', 'customer') == key %}checked{% endif %}>{{ text }}</label>{% endfor %}
+    </div>{{ m.error(errors, 'role') }}</fieldset>
+    <div class="fields">
+      {{ m.field(errors, 'full_name', 'Full name', extra='autocomplete="name"', cls='full') }}
+      {{ m.field(errors, 'email', 'Email', type='email', extra='autocomplete="email"') }}
+      {{ m.field(errors, 'phone', 'Phone', type='tel', extra='autocomplete="tel"') }}
+      {{ m.field(errors, 'password', 'Password', type='password', hint='At least 8 characters with a letter and a number.', extra='autocomplete="new-password"') }}
+      {{ m.field(errors, 'confirm', 'Repeat password', type='password', extra='autocomplete="new-password"') }}
+      {{ m.field(errors, 'agency_name', 'Agency name', hint='Agents only.') }}
+      {{ m.field(errors, 'license_no', 'License number', hint='Agents only.') }}
+    </div>
+    <button class="btn main wide">Create account</button>
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div></div>{% endblock %}

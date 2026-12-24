@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Review listings{% endblock %}
+{% block content %}<div class="head"><h1>Listings</h1></div>
+<nav class="tabs" aria-label="Status">{% for s in ['pending','approved','rejected','removed','all'] %}<a href="{{ url_for('admin.listings', status=s) }}" {% if s == status %}aria-current="page"{% endif %}>{{ s|capitalize }}</a>{% endfor %}</nav>
+{% for p in items %}<div class="item"><div class="main-col withthumb">{% if p.images %}<img class="thumb" src="{{ url_for('catalog.media', name=p.images[0]) }}" alt="">{% endif %}<div class="stack-s">
+  <div class="row"><h3><a href="{{ url_for('catalog.details', property_id=p.property_id) }}">{{ p.title }}</a></h3>{{ m.tag(p.moderation_status) }}</div>
+  <p class="small muted">{{ p.price_text }}. {{ p.district }}, {{ p.city }}. By {{ p.publisher_name }}.</p>{% if p.moderation_note %}<p class="small">Note: {{ p.moderation_note }}</p>{% endif %}</div></div>
+  {% if p.moderation_status != 'removed' %}<form class="inline" method="post" action="{{ url_for('admin.moderate', property_id=p.property_id) }}">{{ m.csrf() }}<input name="note" placeholder="Reason" aria-label="Reason" maxlength="300">
+  {% if p.moderation_status in ('pending','rejected') %}<button class="btn main sm" name="decision" value="approved">Approve</button>{% endif %}{% if p.moderation_status == 'pending' %}<button class="btn danger sm" name="decision" value="rejected">Reject</button>{% else %}<button class="btn danger sm" name="decision" value="removed">Remove</button>{% endif %}</form>{% endif %}</div>
+{% else %}<div class="empty"><h2>Nothing here</h2><p>There are no {{ status if status != 'all' }} listings.</p></div>{% endfor %}{% endblock %}

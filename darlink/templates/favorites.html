@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Favorites{% endblock %}
+{% block content %}<div class="head"><h1>Favorites</h1></div>
+{% if items %}<div class="grid">{% for p in items %}{{ m.listing_card(p) }}{% endfor %}</div>
+{% else %}<div class="empty"><h2>No favorites yet</h2><p>Tap the heart on a listing to keep it here.</p><a class="btn main" href="{{ url_for('catalog.search') }}">Find a property</a></div>{% endif %}{% endblock %}

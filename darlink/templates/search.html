@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block title %}Find a property{% endblock %}
+{% block content %}
+<div class="split">
+  <details class="card filterbox" open><summary>Filters</summary><form class="filters stack" aria-label="Filters">
+    <div><label for="q">Keyword</label><input id="q" name="q" value="{{ request.args.get('q', '') }}" maxlength="80"></div>
+    {{ m.select({}, 'purpose', 'Buy or rent', PURPOSES.items(), blank='Either') }}
+    {{ m.select({}, 'type', 'Property type', TYPES.items(), blank='Any type') }}
+    <div><label for="city">City</label><select id="city" name="city"><option value="">Any city</option>{% for c in cities %}<option {% if request.args.get('city') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div><span class="label">Price (EGP)</span><div class="pair">
+      <input name="min_price" inputmode="numeric" placeholder="Min" aria-label="Minimum price" value="{{ request.args.get('min_price', '') }}" {{ m.invalid(errors, 'min_price') }}>
+      <input name="max_price" inputmode="numeric" placeholder="Max" aria-label="Maximum price" value="{{ request.args.get('max_price', '') }}" {{ m.invalid(errors, 'max_price') }}></div>
+      {{ m.error(errors, 'min_price') }}{{ m.error(errors, 'max_price') }}</div>
+    {{ m.select({}, 'rooms', 'Rooms', [(1,'1 or more'),(2,'2 or more'),(3,'3 or more'),(4,'4 or more')], blank='Any') }}
+    <div><span class="label">Facilities</span><div class="checks">{% for f in facilities %}<label><input type="checkbox" name="facility" value="{{ f }}" {% if f in request.args.getlist('facility') %}checked{% endif %}>{{ f }}</label>{% endfor %}</div></div>
+    <div class="checks"><label><input type="checkbox" name="available" value="1" {% if request.args.get('available') == '1' %}checked{% endif %}>Available only</label></div>
+    {{ m.select({}, 'sort', 'Sort by', [('newest','Newest first'),('price_low','Lowest price'),('price_high','Highest price'),('largest','Largest first')], blank='') }}
+    <button class="btn main wide">Show results</button>
+    <a class="btn wide" href="{{ url_for('catalog.search') }}">Clear filters</a>
+  </form></details>
+  <section>
+    <div class="head"><h1>{{ result.total }} propert{{ 'y' if result.total == 1 else 'ies' }}</h1></div>
+    {% if error %}<div class="flash error" role="alert">{{ error }}</div>
+    {% elif result['items'] %}
+      <div class="grid">{% for p in result['items'] %}{{ m.listing_card(p) }}{% endfor %}</div>
+      {% if result.pages > 1 %}<nav class="pager" aria-label="Pages">
+        {% if result.page > 1 %}<a class="btn" href="{{ url_for('catalog.search', page=result.page - 1, **query) }}">Previous</a>{% endif %}
+        <span class="num">Page {{ result.page }} of {{ result.pages }}</span>
+        {% if result.page < result.pages %}<a class="btn" href="{{ url_for('catalog.search', page=result.page + 1, **query) }}">Next</a>{% endif %}
+      </nav>{% endif %}
+    {% else %}<div class="empty"><h2>No properties match these filters</h2><p>Try a wider price range, another city, or fewer facilities.</p><a class="btn" href="{{ url_for('catalog.search') }}">Clear filters</a></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

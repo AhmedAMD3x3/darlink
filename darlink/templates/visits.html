@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}My visits{% endblock %}
+{% block content %}<div class="head"><h1>My visits</h1></div>
+{% for v in items %}<div class="item"><div class="main-col stack-s">
+  <div class="row"><h3><a href="{{ url_for('catalog.details', property_id=v.property_id) }}">{{ v.title }}</a></h3>{{ m.tag(v.status) }}</div>
+  <p class="num">{{ v.when.strftime('%A %d %B %Y, %H:%M') }}</p>
+  {% if v.status == 'approved' %}<p class="small">Meet {{ v.publisher_name }}, {{ v.publisher_phone }}</p>{% endif %}
+  {% if v.response_note %}<p class="small muted">{{ v.response_note }}</p>{% endif %}</div>
+  {% if v.is_open() and not v.has_passed() %}<form method="post" action="{{ url_for('customer.cancel_visit', appointment_id=v.appointment_id) }}">{{ m.csrf() }}<button class="btn danger sm">Cancel visit</button></form>{% endif %}</div>
+{% else %}<div class="empty"><h2>No visits yet</h2><p>Open a property and choose “Request a visit”.</p><a class="btn main" href="{{ url_for('catalog.search') }}">Find a property</a></div>{% endfor %}{% endblock %}

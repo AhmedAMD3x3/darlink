@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Notifications{% endblock %}
+{% block content %}<div class="head"><h1>Notifications</h1></div>
+{% for n in items %}<div class="item {{ 'unread' if not n.is_read }}"><div class="main-col"><p>{{ n.message }}</p><p class="muted small num">{{ n.created_at[:16] }}</p></div>{% if n.link %}<a class="btn sm" href="{{ n.link }}">Open</a>{% endif %}</div>
+{% else %}<div class="empty"><h2>Nothing new</h2><p>Updates about visits, listings and reports will appear here.</p></div>{% endfor %}{% endblock %}

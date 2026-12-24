@@ -1,0 +1,3 @@
+<div class="tablebox"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP address</th></tr></thead><tbody>
+{% for a in (items if items is defined else activity) %}<tr><td class="num nowrap">{{ a.created_at[:16] }}</td><td>{{ a.full_name or 'Unknown' }}</td><td>{{ a.action.replace('_', ' ')|capitalize }}</td><td class="muted">{{ a.details }}</td><td class="num muted">{{ a.ip_address }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No activity recorded.</td></tr>{% endfor %}</tbody></table></div>

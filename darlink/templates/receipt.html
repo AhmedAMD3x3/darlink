@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Receipt {{ t.receipt_no }}{% endblock %}
+{% block content %}<div class="narrow center"><article class="card stack">
+  <div><h1>Receipt</h1><p class="muted num">{{ t.receipt_no }}, recorded {{ t.recorded_at[:16] }}</p></div>
+  <div class="tablebox"><table class="receipt"><tbody>
+    <tr><th scope="row">Property</th><td>{{ t.title }}<br><span class="muted small">{{ t.street_address }}, {{ t.district }}, {{ t.city }}</span></td></tr>
+    <tr><th scope="row">Type</th><td>{{ t.transaction_type|capitalize }}</td></tr>
+    <tr><th scope="row">{{ 'Tenant' if t.transaction_type == 'rental' else 'Buyer' }}</th><td>{{ t.customer_name }}</td></tr>
+    <tr><th scope="row">Publisher</th><td>{{ t.publisher_name }}</td></tr>
+    {% if t.lease_start %}<tr><th scope="row">Lease</th><td class="num">{{ t.lease_start }} to {{ t.lease_end }}</td></tr>{% endif %}
+    <tr><th scope="row">{{ 'Monthly rent' if t.transaction_type == 'rental' else 'Agreed price' }}</th><td class="num"><strong>EGP {{ '{:,}'.format(t.amount) }}</strong></td></tr>
+  </tbody></table></div>
+  <p class="small muted">This receipt confirms the deal recorded in DarLink. It is not proof of payment, because DarLink does not take payments.</p>
+  <div class="row noprint"><button class="btn main" type="button" data-print>Print receipt</button></div>
+</article></div>{% endblock %}

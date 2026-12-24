@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Report a listing{% endblock %}
+{% block content %}<div class="narrow center"><form method="post" class="card stack" novalidate>{{ m.csrf() }}
+  <div><h1>Report this listing</h1><p class="muted">{{ p.title }}</p></div>
+  {{ m.select(errors, 'reason', 'What is wrong?', reasons.items()) }}
+  <div><label for="details">Details</label><textarea id="details" name="details" maxlength="1000" {{ m.invalid(errors, 'details') }}>{{ request.form.get('details', '') }}</textarea>{{ m.error(errors, 'details') }}</div>
+  <p class="small muted">Only administrators see your report. The publisher is not told who sent it.</p>
+  <div class="row"><button class="btn main">Send report</button><a class="btn" href="{{ url_for('catalog.details', property_id=p.property_id) }}">Back to property</a></div>
+</form></div>{% endblock %}

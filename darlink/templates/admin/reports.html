@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Reports{% endblock %}
+{% block content %}<div class="head"><h1>Reported content</h1></div>
+<nav class="tabs" aria-label="Status">{% for s in ['open','resolved','dismissed','all'] %}<a href="{{ url_for('admin.reports', status=s) }}" {% if s == status %}aria-current="page"{% endif %}>{{ s|capitalize }}</a>{% endfor %}</nav>
+{% for r in items %}<div class="item"><div class="main-col stack-s"><div class="row"><h3><a href="{{ url_for('catalog.details', property_id=r.property_id) }}">{{ r.title }}</a></h3>{{ m.tag(r.status) }}</div>
+  <p><strong>{{ reasons[r.reason] }}</strong></p><blockquote class="small">{{ r.details }}</blockquote><p class="small muted num">{{ r.reporter_name }}, {{ r.created_at[:16] }}</p></div>
+  {% if r.status == 'open' %}<form class="inline" method="post" action="{{ url_for('admin.resolve_report', report_id=r.report_id) }}">{{ m.csrf() }}<button class="btn danger sm" name="decision" value="remove">Remove listing</button><button class="btn sm" name="decision" value="dismiss">Dismiss report</button></form>{% endif %}</div>
+{% else %}<div class="empty"><h2>No {{ status if status != 'all' }} reports</h2><p>Reports from users will appear here.</p></div>{% endfor %}{% endblock %}

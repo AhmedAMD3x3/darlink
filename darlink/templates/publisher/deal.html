@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% set rent = p.purpose == 'rent' %}{% block title %}Record {{ 'rental' if rent else 'sale' }}{% endblock %}
+{% block content %}<div class="narrow center">
+{% if customers %}<form method="post" class="card stack" novalidate>{{ m.csrf() }}
+  <div><h1>Record {{ 'rental' if rent else 'sale' }}</h1><p class="muted">{{ p.title }}, listed at {{ p.price_text }}</p></div>
+  <div><label for="customer_id">Customer</label><select id="customer_id" name="customer_id" {{ m.invalid(errors, 'customer_id') }}><option value="">Choose</option>{% for c in customers %}<option value="{{ c.user_id }}" {% if request.form.get('customer_id') == c.user_id|string %}selected{% endif %}>{{ c.full_name }}</option>{% endfor %}</select>{{ m.error(errors, 'customer_id') }}<p class="hint">Customers with an approved or completed visit.</p></div>
+  {{ m.field(errors, 'amount', 'Agreed monthly rent (EGP)' if rent else 'Agreed price (EGP)', p.price, extra='inputmode="numeric"') }}
+  {% if rent %}<div class="fields">{{ m.field(errors, 'lease_start', 'Lease starts', type='date') }}{{ m.field(errors, 'lease_end', 'Lease ends', type='date') }}</div>{% endif %}
+  <p class="small muted">DarLink keeps a record only. No payment is taken. Other open visits will be cancelled.</p>
+  <div class="row"><button class="btn main">Save and mark as {{ 'rented' if rent else 'sold' }}</button><a class="btn" href="{{ url_for('publisher.dashboard') }}">Cancel</a></div></form>
+{% else %}<div class="empty"><h2>No eligible customer yet</h2><p>A deal can be recorded only with a customer who has an approved visit to this property.</p><a class="btn main" href="{{ url_for('publisher.requests') }}">See visit requests</a></div>{% endif %}</div>{% endblock %}

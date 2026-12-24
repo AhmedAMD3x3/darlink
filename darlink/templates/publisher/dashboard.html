@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}My listings{% endblock %}
+{% block content %}<div class="head"><h1>My listings</h1><a class="btn sun" href="{{ url_for('publisher.new_listing') }}">Add a property</a></div>
+{% if waiting %}<div class="flash">{{ waiting|length }} visit request{{ 's' if waiting|length != 1 }} waiting for your answer. <a href="{{ url_for('publisher.requests') }}">Review requests</a></div>{% endif %}
+{% if items %}<div class="tablebox"><table><thead><tr><th>Property</th><th class="right">Price</th><th>Review</th><th>Availability</th><th>Actions</th></tr></thead><tbody>
+{% for p in items %}<tr>
+  <td><div class="withthumb">{% if p.images %}<img class="thumb" src="{{ url_for('catalog.media', name=p.images[0]) }}" alt="">{% endif %}<div><a href="{{ url_for('catalog.details', property_id=p.property_id) }}"><strong>{{ p.title }}</strong></a><div class="muted small">{{ p.district }}, {{ p.city }}</div>{% if p.moderation_note %}<div class="err">{{ p.moderation_note }}</div>{% endif %}</div></div></td>
+  <td class="right num">{{ p.price_text }}</td><td>{{ m.tag(p.moderation_status) }}</td><td>{{ m.tag(p.availability) }}</td>
+  <td>{% if p.moderation_status != 'removed' %}<div class="stack-s">
+    {% if p.allowed_changes() %}<form class="inline" method="post" action="{{ url_for('publisher.availability', property_id=p.property_id) }}">{{ m.csrf() }}<select name="availability" aria-label="New availability">{% for s in p.allowed_changes()|sort %}<option value="{{ s }}">{{ s|capitalize }}</option>{% endfor %}</select><button class="btn sm">Update</button></form>{% endif %}
+    <div class="inline">{% if p.can_close_deal() %}<a class="btn sm" href="{{ url_for('publisher.deal', property_id=p.property_id) }}">Record {{ 'rental' if p.purpose == 'rent' else 'sale' }}</a>{% endif %}
+    {% if p.availability in ('sold', 'rented') and receipts.get(p.property_id) %}<a class="btn sm" href="{{ url_for('catalog.receipt', transaction_id=receipts[p.property_id]) }}">Receipt</a>{% endif %}
+    {% if p.availability != 'sold' %}<a class="btn sm" href="{{ url_for('publisher.edit_listing', property_id=p.property_id) }}">Edit</a>{% endif %}
+    <details><summary class="small">Remove</summary><form method="post" action="{{ url_for('publisher.remove_listing', property_id=p.property_id) }}">{{ m.csrf() }}<button class="btn danger sm">Yes, remove</button></form></details></div></div>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><h2>No listings yet</h2><p>Add your first property. It will be public after an administrator approves it.</p><a class="btn main" href="{{ url_for('publisher.new_listing') }}">Add a property</a></div>{% endif %}{% endblock %}

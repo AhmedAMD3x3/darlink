@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Homes for sale and rent{% endblock %} | DarLink</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+</head>
+<body>
+{% macro nav(endpoint, text, count=0, cls='') %}
+<a class="{{ cls }}" href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ text }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
+{% endmacro %}
+<header class="top"><div class="wrap">
+  <a class="logo" href="{{ url_for('catalog.home') }}">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0d5c63"/><path d="M7 26V14a9 9 0 0 1 18 0v12h-6v-9a3 3 0 0 0-6 0v9z" fill="#ffb629"/></svg>DarLink</a>
+  <nav class="nav" aria-label="Main">
+    {% if user and user.is_admin %}
+      {{ nav('admin.dashboard', 'Overview') }}{{ nav('admin.listings', 'Listings') }}{{ nav('admin.users', 'Users') }}
+      {{ nav('admin.visits', 'Visits') }}{{ nav('admin.reports', 'Reports') }}{{ nav('admin.transactions', 'Transactions') }}{{ nav('admin.activity', 'Activity') }}
+    {% else %}
+      {{ nav('catalog.search', 'Find a property') }}
+      {% if user and user.is_publisher %}{{ nav('publisher.dashboard', 'My listings') }}{{ nav('publisher.requests', 'Visit requests') }}{% endif %}
+      {% if user and user.is_customer %}{{ nav('customer.favorites', 'Favorites') }}{{ nav('customer.visits', 'My visits') }}{% endif %}
+    {% endif %}
+    {% if user %}
+      {{ nav('auth.notifications', 'Notifications', unread, 'push') }}{{ nav('auth.profile', user.full_name.split()[0]) }}
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Log out</button></form>
+    {% else %}
+      {{ nav('auth.login', 'Log in', 0, 'push') }}{{ nav('auth.register', 'Create account') }}
+    {% endif %}
+  </nav>
+</div></header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+  <div class="wrap flashes">{% for kind, text in messages %}<div class="flash {{ kind }}" role="status">{{ text }}</div>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block body %}<div class="wrap page">{% block content %}{% endblock %}</div>{% endblock %}
+</main>
+<footer class="foot"><div class="wrap">DarLink, a Software Engineering course project by Group E1. Listings are sample data.</div></footer>
+</body>
+</html>

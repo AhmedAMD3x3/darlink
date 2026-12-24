@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}{{ 'Edit listing' if p else 'Add a property' }}{% endblock %}
+{% macro v(name) %}{{ p[name] if p else '' }}{% endmacro %}
+{% block content %}<form method="post" enctype="multipart/form-data" class="stack form-wide" novalidate>{{ m.csrf() }}
+  <div><h1>{{ 'Edit listing' if p else 'Add a property' }}</h1><p class="muted">{{ 'Saving sends the listing back to review.' if p else 'An administrator reviews every new listing before it is public.' }}</p></div>
+  {% if errors %}<div class="flash error" role="alert">Please fix the highlighted fields.</div>{% endif %}
+  <div class="card stack"><h2>Basics</h2><div class="fields">
+    {{ m.field(errors, 'title', 'Title', v('title'), cls='full', extra='maxlength="100"') }}
+    {{ m.select(errors, 'purpose', 'Sale or rent', PURPOSES.items(), v('purpose')) }}
+    {{ m.select(errors, 'property_type', 'Property type', types.items(), v('property_type')) }}
+    {{ m.field(errors, 'price', 'Price (EGP)', v('price'), hint='For rentals, enter the monthly rent.', extra='inputmode="numeric"') }}
+    {{ m.field(errors, 'area_sqm', 'Size (m²)', v('area_sqm'), extra='inputmode="numeric"') }}
+    {{ m.field(errors, 'rooms', 'Rooms', v('rooms'), extra='inputmode="numeric"') }}
+    {{ m.field(errors, 'bathrooms', 'Bathrooms', v('bathrooms'), extra='inputmode="numeric"') }}
+    <div class="full"><label for="description">Description</label><textarea id="description" name="description" maxlength="3000" {{ m.invalid(errors, 'description') }}>{{ request.form.get('description', v('description')) }}</textarea>{{ m.error(errors, 'description') }}</div>
+  </div></div>
+  <div class="card stack"><h2>Location</h2><div class="fields">
+    {{ m.field(errors, 'city', 'City', v('city'), extra='list="cities"') }}<datalist id="cities">{% for c in cities %}<option value="{{ c }}">{% endfor %}</datalist>
+    {{ m.field(errors, 'district', 'District', v('district')) }}
+    {{ m.field(errors, 'street_address', 'Street address', v('street_address'), cls='full') }}</div></div>
+  <div class="card stack"><h2>Facilities</h2><div class="checks">{% set chosen = request.form.getlist('facility') if request.method == 'POST' else (p.facilities if p else []) %}
+    {% for f in facilities %}<label><input type="checkbox" name="facility" value="{{ f }}" {% if f in chosen %}checked{% endif %}>{{ f }}</label>{% endfor %}</div></div>
+  <div class="card stack"><h2>Pictures</h2>
+    {% if p and p.images %}<div class="pics">{% for name in p.images %}<label><img src="{{ url_for('catalog.media', name=name) }}" alt=""><input type="checkbox" name="remove_image" value="{{ name }}"> Remove</label>{% endfor %}</div>{% endif %}
+    <div><label for="images">{{ 'Add pictures' if p else 'Choose pictures' }}</label><input id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple {{ m.invalid(errors, 'images') }}><p class="hint">1 to 8 images, JPG, PNG or WebP, up to 5 MB each. The first one is the cover.</p>{{ m.error(errors, 'images') }}</div></div>
+  <div class="row"><button class="btn main">{{ 'Save changes' if p else 'Submit for review' }}</button><a class="btn" href="{{ url_for('publisher.dashboard') }}">Cancel</a></div>
+</form>{% endblock %}

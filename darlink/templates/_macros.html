@@ -1,0 +1,50 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro tag(status) %}<span class="tag {{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro error(errors, name) %}{% if errors.get(name) %}<p class="err" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+
+{% macro invalid(errors, name) %}{% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+
+{% macro field(errors, name, label, value='', type='text', hint='', cls='', extra='') %}
+<div class="{{ cls }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ '' if type == 'password' else request.form.get(name, value) }}" {{ invalid(errors, name) }} {{ extra|safe }}>
+  {% if hint and not errors.get(name) %}<p class="hint">{{ hint }}</p>{% endif %}
+  {{ error(errors, name) }}
+</div>
+{% endmacro %}
+
+{% macro select(errors, name, label, options, value='', blank='Choose', cls='') %}
+<div class="{{ cls }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" {{ invalid(errors, name) }}>
+    {% if blank %}<option value="">{{ blank }}</option>{% endif %}
+    {% for key, text in options %}<option value="{{ key }}" {% if request.values.get(name, value)|string == key|string %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+  {{ error(errors, name) }}
+</div>
+{% endmacro %}
+
+{% macro facts(p) %}<div class="facts"><span>{{ TYPES[p.property_type] }}</span><span>{{ p.area_sqm }} m²</span>{% if p.rooms %}<span>{{ p.rooms }} room{{ 's' if p.rooms != 1 }}</span>{% endif %}<span>{{ p.bathrooms }} bath{{ 's' if p.bathrooms != 1 }}</span></div>{% endmacro %}
+
+{% macro heart(p) %}
+<form method="post" action="{{ url_for('customer.favorite', property_id=p.property_id) }}">{{ csrf() }}
+  <input type="hidden" name="back" value="{{ request.full_path }}">
+  <button class="heart {{ 'on' if p.property_id in saved_ids }}" aria-label="{{ 'Remove from favorites' if p.property_id in saved_ids else 'Save to favorites' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.5 11.1-8.5 11.1z"/></svg></button>
+</form>
+{% endmacro %}
+
+{% macro listing_card(p) %}
+<article class="listing">
+  <img src="{{ url_for('catalog.media', name=p.images[0]) }}" alt="" loading="lazy">
+  <div class="tags"><span class="tag">{{ PURPOSES[p.purpose] }}</span>{% if p.availability != 'available' %}{{ tag(p.availability) }}{% endif %}</div>
+  {% if user and user.is_customer %}{{ heart(p) }}{% endif %}
+  <div class="body">
+    <div class="price num">{{ p.price_text }}</div>
+    <h3><a href="{{ url_for('catalog.details', property_id=p.property_id) }}">{{ p.title }}</a></h3>
+    <div class="muted small">{{ p.district }}, {{ p.city }}</div>
+    {{ facts(p) }}
+  </div>
+</article>
+{% endmacro %}

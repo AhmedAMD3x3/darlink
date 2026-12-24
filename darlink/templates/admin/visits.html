@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Visits{% endblock %}
+{% block content %}<div class="head"><h1>Visits</h1></div>
+<nav class="tabs" aria-label="Status">{% for s in ['open','completed','rejected','cancelled','all'] %}<a href="{{ url_for('admin.visits', status=s) }}" {% if s == status %}aria-current="page"{% endif %}>{{ s|capitalize }}</a>{% endfor %}</nav>
+{% for v in items %}<div class="item"><div class="main-col stack-s">
+  <div class="row"><h3><a href="{{ url_for('catalog.details', property_id=v.property_id) }}">{{ v.title }}</a></h3>{{ m.tag(v.status) }}</div>
+  <p class="num">{{ v.when.strftime('%A %d %B %Y, %H:%M') }}</p><p class="small muted">Customer: {{ v.customer_name }}. Publisher: {{ v.publisher_name }}.</p>
+  {% if v.response_note %}<p class="small muted">Note: {{ v.response_note }}</p>{% endif %}</div>
+  {% if v.is_open() and not v.has_passed() %}<form class="inline" method="post" action="{{ url_for('admin.cancel_visit', appointment_id=v.appointment_id) }}">{{ m.csrf() }}<input name="reason" placeholder="Reason" aria-label="Reason" maxlength="300" required><button class="btn danger sm">Cancel visit</button></form>{% endif %}</div>
+{% else %}<div class="empty"><h2>No {{ status if status != 'all' }} visits</h2><p>Visits between customers and publishers will appear here.</p></div>{% endfor %}{% endblock %}

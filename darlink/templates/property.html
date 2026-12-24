@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+{% if not p.is_public() %}<div class="flash">Only you and the administrators can see this page. Review status: {{ p.moderation_status }}. Availability: {{ p.availability }}.</div>{% endif %}
+{% if p.images %}<div class="gallery {{ 'single' if p.images|length == 1 }}">
+  <img src="{{ url_for('catalog.media', name=p.images[0]) }}" alt="Main picture of {{ p.title }}">
+  {% if p.images|length > 1 %}<div class="side">{% for name in p.images[1:3] %}<img src="{{ url_for('catalog.media', name=name) }}" alt="More of {{ p.title }}">{% endfor %}</div>{% endif %}
+</div>{% endif %}
+<div class="detail">
+  <div class="stack">
+    <div class="row"><span class="tag">{{ PURPOSES[p.purpose] }}</span>{{ m.tag(p.availability) }}</div>
+    <h1>{{ p.title }}</h1>
+    <p class="muted">{{ p.street_address }}, {{ p.district }}, {{ p.city }}</p>
+    <dl class="specs"><div><dt>Type</dt><dd>{{ TYPES[p.property_type] }}</dd></div><div><dt>Size</dt><dd class="num">{{ p.area_sqm }} m²</dd></div><div><dt>Rooms</dt><dd class="num">{{ p.rooms }}</dd></div><div><dt>Bathrooms</dt><dd class="num">{{ p.bathrooms }}</dd></div></dl>
+    <h2>About this property</h2>
+    {% for part in p.description.split('\n') if part.strip() %}<p>{{ part }}</p>{% endfor %}
+    <h2>Facilities</h2>
+    {% if p.facilities %}<div class="row">{% for f in p.facilities %}<span class="tag">{{ f }}</span>{% endfor %}</div>{% else %}<p class="muted">None listed.</p>{% endif %}
+    {% if p.images|length > 3 %}<h2>More pictures</h2><div class="grid">{% for name in p.images[3:] %}<img src="{{ url_for('catalog.media', name=name) }}" alt="More of {{ p.title }}">{% endfor %}</div>{% endif %}
+  </div>
+  <aside class="card stack">
+    <div class="big-price num">{{ p.price_text }}</div>
+    <p>Listed by <strong>{{ p.publisher_name }}</strong></p>
+    {% if user and user.is_publisher and user.owns(p) %}
+      <a class="btn main wide" href="{{ url_for('publisher.dashboard') }}">Manage in My listings</a>
+    {% elif user and user.is_admin %}
+      <a class="btn main wide" href="{{ url_for('admin.listings', status='all') }}">Manage listings</a>
+      <a class="small" href="{{ url_for('catalog.report', property_id=p.property_id) }}">Report this listing</a>
+    {% else %}
+      {% if p.is_bookable() %}{% if not user or user.is_customer %}<a class="btn sun wide" href="{{ url_for('customer.book', property_id=p.property_id) }}">Request a visit</a>{% endif %}
+      {% else %}<p class="flash error">This property is {{ p.availability }}, so visits are closed.</p>{% endif %}
+      {% if user and user.is_customer %}<form method="post" action="{{ url_for('customer.favorite', property_id=p.property_id) }}">{{ m.csrf() }}<button class="btn wide">{{ 'Remove from favorites' if p.property_id in saved_ids else 'Save to favorites' }}</button></form>{% endif %}
+      {% if not user %}<p class="small muted">You need a customer account to save listings and request visits.</p>{% endif %}
+      <a class="small" href="{{ url_for('catalog.report', property_id=p.property_id) }}">Report this listing</a>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

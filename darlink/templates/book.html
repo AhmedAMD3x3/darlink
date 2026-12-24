@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}{% block title %}Request a visit{% endblock %}
+{% block content %}<div class="narrow center"><form method="post" class="card stack" novalidate>{{ m.csrf() }}
+  <div><h1>Request a visit</h1><p class="muted">{{ p.title }}, {{ p.district }}, {{ p.city }}</p></div>
+  <div class="fields">
+    {{ m.field(errors, 'date', 'Date', type='date', extra='min="' ~ first ~ '" max="' ~ last ~ '"') }}
+    <div><label for="time">Time</label><select id="time" name="time">{% for h in hours %}<option {% if request.form.get('time') == h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>
+    <div class="full"><label for="message">Message (optional)</label><textarea id="message" name="message" maxlength="500" {{ m.invalid(errors, 'message') }}>{{ request.form.get('message', '') }}</textarea>{{ m.error(errors, 'message') }}</div>
+  </div>
+  <p class="small muted">Visits start on the hour, 09:00 to 17:00, at least 2 hours from now. {{ p.publisher_name }} will approve or decline.</p>
+  <div class="row"><button class="btn sun">Send request</button><a class="btn" href="{{ url_for('catalog.details', property_id=p.property_id) }}">Back to property</a></div>
+</form></div>{% endblock %}

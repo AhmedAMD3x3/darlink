@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% import '_macros.html' as m with context %}
+{% block title %}Profile{% endblock %}
+{% block content %}<div class="narrow center stack">
+  <div class="head"><div><h1>Profile</h1><p class="muted">{{ user.email }}, {{ user.role }} account</p></div></div>
+  <form method="post" class="card stack" novalidate>{{ m.csrf() }}<input type="hidden" name="form" value="profile"><h2>Contact details</h2>
+    {{ m.field(errors, 'full_name', 'Full name', user.full_name) }}{{ m.field(errors, 'phone', 'Phone', user.phone, type='tel') }}
+    {% if user.role == 'agent' %}<p class="muted">{{ user.agency_name }}, license {{ user.license_no }}</p>{% endif %}
+    <button class="btn main">Save details</button></form>
+  <form method="post" class="card stack" novalidate>{{ m.csrf() }}<input type="hidden" name="form" value="password"><h2>Change password</h2>
+    {{ m.field(errors, 'current', 'Current password', type='password', extra='autocomplete="current-password"') }}
+    {{ m.field(errors, 'password', 'New password', type='password', hint='At least 8 characters with a letter and a number.', extra='autocomplete="new-password"') }}
+    {{ m.field(errors, 'confirm', 'Repeat new password', type='password', extra='autocomplete="new-password"') }}
+    <button class="btn main">Change password</button></form>
+</div>{% endblock %}
